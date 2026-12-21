@@ -2,17 +2,27 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="description" content="爆款提詞器把人設收成可交給 AI 的腳本提示詞。可切換保險業務或其他行業。僅供內部使用，不對外公開。">
 <meta property="og:title" content="爆款提詞器">
 <meta property="og:description" content="把人設收成可交給 AI 的腳本提示詞。可切換保險業務或其他行業。僅供內部使用，不對外公開。">
 <meta name="theme-color" content="#f6f2ec">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="爆款提詞器">
+<meta name="mobile-web-app-capable" content="yes">
 <title>爆款提詞器</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="assets/app.css">
 </head>
 <body>
+<div id="updateBar" class="update-bar" hidden>
+  <p id="updateText">有新版本可以更新。重新整理後就能用到最新內容。</p>
+  <button type="button" class="btn" id="btnReload">重新整理</button>
+</div>
 <header class="top">
   <div class="brand">
     <div class="seal" aria-hidden="true">提</div>
@@ -69,6 +79,30 @@
         <input id="pPositioning" type="text" autocomplete="off" placeholder="你幫誰把什麼事看懂">
         <label for="pAudience">想對話的人（選填）</label>
         <input id="pAudience" type="text" autocomplete="off" placeholder="例如：剛開始顧家庭的人">
+        <h3 class="subhead">內容視角</h3>
+        <p class="field-note">決定提示詞裡用誰的嘴巴說話。之後都可以改。</p>
+        <div class="choice" role="radiogroup" aria-label="內容視角">
+          <button type="button" id="voiceFirst" aria-pressed="true">
+            <strong>第一人稱</strong>
+            <span>用「我」講自己的判斷和經驗，觀眾像在聽你說話。</span>
+          </button>
+          <button type="button" id="voiceThird" aria-pressed="false">
+            <strong>第三人稱</strong>
+            <span>用「他、她、這位」講一個去識別的情境，適合不方便出自己的時候。</span>
+          </button>
+        </div>
+        <h3 class="subhead">帳號類型</h3>
+        <p class="field-note">決定這支內容是在經營一個人，還是一間店。</p>
+        <div class="choice" role="radiogroup" aria-label="帳號類型">
+          <button type="button" id="acctPersonal" aria-pressed="true">
+            <strong>個人 IP</strong>
+            <span>帳號主角是你。內容圍繞你的判斷、日常和說話方式。</span>
+          </button>
+          <button type="button" id="acctBrand" aria-pressed="false">
+            <strong>品牌商家</strong>
+            <span>帳號主角是店或品牌。內容圍繞客人會遇到的問題，少講私人故事。</span>
+          </button>
+        </div>
       </div>
     </div>
 
@@ -112,6 +146,17 @@
           <button type="button" class="btn ghost" id="btnAddScene">加入</button>
         </div>
         <div class="chips" id="sceneList" style="margin-top:8px"></div>
+        <label for="customNicheInput">自訂主題（選填）</label>
+        <div class="row">
+          <input id="customNicheInput" type="text" autocomplete="off" placeholder="一個你自己的主題，按加入">
+          <button type="button" class="btn ghost" id="btnAddCustomNiche">加入</button>
+        </div>
+        <div class="chips" id="customNicheList" style="margin-top:8px"></div>
+      </div>
+      <div class="panel">
+        <h3>六大選題評估標準</h3>
+        <p class="lede">選題和產出前，用這六項過一次。有一項答不出來，就先不要拍。</p>
+        <ol class="criteria" id="criteriaPersona"></ol>
       </div>
     </div>
 
@@ -192,7 +237,15 @@
     <div class="panel">
       <label for="promptNiche">這次用哪一個主題</label>
       <select id="promptNiche"></select>
+      <label for="promptFormula">這次用哪一套公式</label>
+      <select id="promptFormula"></select>
       <p id="promptNicheNote" class="field-note"></p>
+      <div id="formulaPreview" class="plain" hidden></div>
+    </div>
+    <div class="panel">
+      <h3>六大選題評估標準</h3>
+      <p class="lede">產出前提醒一次。提示詞裡也會帶上這六項，請 AI 先檢核再寫。</p>
+      <ol class="criteria" id="criteriaPrompt"></ol>
     </div>
     <div class="panel">
       <h3>① 還沒有題目，先找角度</h3>
@@ -261,6 +314,11 @@
       <h3>清空</h3>
       <button type="button" class="btn danger" id="btnResetAll">清空這台裝置上的稿紙</button>
     </div>
+    <div class="panel">
+      <h3>系統更新紀錄</h3>
+      <p class="hint">目前版本 <span id="appVersionLabel"></span>。紀錄只留在站內，不會連到外部工具。</p>
+      <button type="button" class="btn ghost" id="btnChangelog">查看更新紀錄</button>
+    </div>
   </section>
 </main>
 
@@ -281,6 +339,16 @@
     <div class="actions">
       <button type="button" class="btn danger" id="confirmOk">確定</button>
       <button type="button" class="btn ghost" id="confirmCancel">取消</button>
+    </div>
+  </div>
+</div>
+
+<div id="changelog" class="modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="changelogTitle">
+    <h2 id="changelogTitle">系統更新紀錄</h2>
+    <div id="changelogBody" class="changelog"></div>
+    <div class="actions">
+      <button type="button" class="btn" id="changelogClose">關閉</button>
     </div>
   </div>
 </div>
