@@ -3,7 +3,7 @@
   const KEY = 'gaoqian_v1';
   const RECOVERY = 'gaoqian_v1_recovery';
   const STEPS = 8;
-  const APP_VERSION = '2026.12.21';
+  const APP_VERSION = '2026.12.21.2';
 
   const TRAITS = ['直球', '溫和', '先講結論', '先講故事', '帶著笑', '慢一點', '像聊天'];
   const VALUES = ['把話說清楚', '尊重對方節奏', '家人一起決定', '長期信任', '不誇大', '先聽再說'];
@@ -86,6 +86,16 @@
   ].join('\n');
 
   const CHANGELOG = [
+    {
+      version: '2026.12.21.2',
+      date: '2026-12-21',
+      items: [
+        '新增「短影音腳本」與「臉書貼文」切換。舊資料與舊備份預設為短影音腳本。',
+        '臉書貼文改用圖文公式，附結構節奏與合規互動，不套用短影音秒數。',
+        '臉書提示詞會要求前兩行破題、段落留白與自然人味口吻，並可選精簡短文或深度長文。',
+        '經營建議會依模式顯示臉書貼文的發文節奏、配圖建議與互動提醒。'
+      ]
+    },
     {
       version: '2026.12.21',
       date: '2026-12-21',
@@ -258,6 +268,114 @@
     formula('custom-scene', '自訂主題的一個畫面', '先給一個看得到的畫面，再收回這個主題要講的那一件事。畫面只負責讓人停下來。', '短影音分段：畫面、主題、邀請。', ['輕：你想先看畫面，還是先聽結論？', '中：留言你想看的畫面。', '界線：不誇大，不保證結果。'])
   ];
 
+  const FB_PACE = '前兩行先破題，讓人在「顯示更多」前就知道這則在講什麼。中段用短段落寫痛點或案例，段與段之間留白。結尾用自然互動收住，不硬銷。';
+
+  function fb(id, name, body, ctas) {
+    return formula(id, name, body, FB_PACE, ctas);
+  }
+
+  const FB_INSURANCE = {
+    claim: [
+      fb('fb-claim-story', '理賠情境切入', '前兩行寫一個去識別的卡住畫面，例如家人不知道先找文件還是先問清楚。中段只拆一個問題：當時真正不清楚的是哪一步，以及為什麼要先回到文件。不要寫結果一定如願，也不要比較公司。', ['留言：你當時最卡住的是找文件，還是不知道問誰？', '收藏：先把「先對文件，再下結論」留著，之後用得到。', '私訊：歡迎隨時找我們聊聊，我們陪你把情境對回該看的文件。', '合規：實際保障以保單條款為準。不推薦商品，不保證理賠結果，不放電話。']),
+      fb('fb-claim-turn', '反直覺：先不要問結果', '前兩行直接說：很多人一開口就問結果，其實更該先問的是資料和定義。中段用一個常見誤會說明，為什麼轉述不能取代自己看契約。不點名任何人。', ['留言：你比較常先問結果，還是先找文件？', '收藏：把這則留給之後要對文件的時候。', '私訊：歡迎隨時找我們聊聊，我們陪你把那句話對回文件。', '合規：不保證理賠，不推薦商品，不點名保險公司。']),
+      fb('fb-claim-list', '資料清單', '前兩行說先不要急著下結論。中段用短條列寫這類情境通常先找出的資料類型，例如經過、就醫紀錄、既有契約，並各用一句說明它在釐清什麼。不示範填寫結果。', ['留言：你家裡現在找得到契約放在哪裡嗎？', '收藏：這份清單可以留著，需要時再拿出來對。', '私訊：歡迎隨時找我們聊聊，我們一起把該準備的資料列出來。', '合規：資料齊不齊不代表結果。以保單條款為準。'])
+    ],
+    medical: [
+      fb('fb-med-story', '兩個詞的生活切入', '前兩行用一個生活例子點出兩個常被混在一起的觀念。中段各用一小段分開講，不推薦方案，不說買了就夠。', ['留言：這兩個詞，你比較想先搞懂哪一個？', '收藏：先留著，下次聽到這兩個詞時再拿出來看。', '私訊：歡迎隨時找我們聊聊你最想先搞懂的那一塊。', '合規：不推薦商品。以保單條款為準。']),
+      fb('fb-med-turn', '反直覺：聽懂說明還不夠', '前兩行說口頭聽懂，和自己對過文件，不是同一件事。中段指出一個該自己看的欄位名稱，例如定義、期間或除外，不朗讀特定契約。', ['留言：你比較常聽說明，還是自己翻文件？', '收藏：把「自己對一欄」這個提醒留下來。', '私訊：歡迎隨時找我們聊聊你想先對的那一欄。', '合規：不代替條款，不保證看完就有保障。']),
+      fb('fb-med-list', '回家可以問的清單', '前兩行給一個今晚就能問家人的問題。中段用三個短問句，幫讀者找出自己最不清楚的一塊，不給標準答案。', ['留言：這三個問題裡，你家裡誰比較答得出來？', '收藏：把問題清單留著，回家再問。', '私訊：歡迎隨時找我們聊聊，我們陪你把問題問清楚。', '合規：問題用來釐清，不是用來推銷。'])
+    ],
+    care: [
+      fb('fb-care-story', '誰會需要被陪', '前兩行寫一個未來的生活畫面：家裡誰可能需要被陪。中段只談要先講開的一件事，不把長照講成單一答案，不談報酬。', ['留言：你家裡這件事，現在是誰在扛？', '收藏：先留給之後要和家人談的時候。', '私訊：歡迎隨時找我們聊聊家裡現在的照顧安排。', '合規：不承諾照顧結果，不推薦商品。以條款為準。']),
+      fb('fb-care-turn', '反直覺：先排生活，不先找答案', '前兩行說長照或退休不是先找一個標準答案。中段用一個月裡的一項日常，說明為什麼要先把生活排出來。', ['留言：你想先排的是陪伴、交通，還是日常開銷？', '收藏：把這個排序提醒留下來。', '私訊：歡迎隨時找我們聊聊你想先排的那一項。', '合規：數字只用來提問，不保證結果。']),
+      fb('fb-care-list', '今晚就能問的三句', '前兩行說家庭對話常停在以後再說。中段列出三句今晚就能問的話，不替家人做決定。', ['留言：這三句裡，你會先問哪一句？', '收藏：把問句留著，找時間再問家人。', '私訊：歡迎隨時找我們聊聊，我們陪你把問句修順。', '合規：不催促購買，不承諾未來一定如何。'])
+    ],
+    legacy: [
+      fb('fb-legacy-story', '一個名詞影響誰', '前兩行點出一個名詞，以及它可能影響家裡的誰。中段只說明這個名詞在問什麼。需要判斷時，請讀者先問合格的稅務或法律專業。', ['留言：這個名詞，你家裡誰聽過？', '收藏：先把名詞解釋留著，之後再對文件。', '私訊：歡迎隨時找我們聊聊你想先弄懂的那個名詞。', '合規：只說明名詞，不提供少繳、免繳或規避稅負的做法。']),
+      fb('fb-legacy-turn', '反直覺：先懂名詞，不先下結論', '前兩行說還沒弄懂名詞之前，不適合替家人下結論。中段舉一個該停下來、改問專業人士的情況，語氣平穩。', ['留言：你現在比較想先懂名詞，還是先找文件？', '收藏：把「先懂再問」留下來。', '私訊：歡迎隨時找我們聊聊你卡在名詞還是文件。', '合規：不代替稅務或法律判斷，不點名任何機構。']),
+      fb('fb-legacy-list', '先找出的文件', '前兩行說先找文件、先不要下結論。中段條列兩到三類常見文件，各用一句說明它幫助家人看懂什麼。', ['留言：這些文件，你知道放在哪裡嗎？', '收藏：把文件清單留著。', '私訊：歡迎隨時找我們聊聊，我們陪你把清單列出來。', '合規：清單不是個案結論。'])
+    ],
+    family: [
+      fb('fb-family-story', '先畫家庭角色', '前兩行用家庭角色破題：誰是經濟來源、誰需要被照顧。中段只把角色畫出來，不報價、不推薦方案。', ['留言：你家裡現在最需要被看見的是誰？', '收藏：把角色這一步留著，之後再往下看。', '私訊：歡迎隨時找我們聊聊你們家現在最想先看的是誰。', '合規：不報價，不推薦方案。以保單條款為準。']),
+      fb('fb-family-turn', '反直覺：先不要一次看完全家', '前兩行說一支內容看完全家，通常什麼都沒看清楚。中段只留一個缺口問題：如果這個角色暫時無法處理家事，哪一件日常會先停住。', ['留言：那一件會先停住的日常，你想到的是什麼？', '收藏：把這個缺口問題留下來。', '私訊：歡迎隨時找我們聊聊這個缺口要先看哪一份文件。', '合規：缺口是提問，不是恐嚇，也不保證任何結果。']),
+      fb('fb-family-list', '會前可以先寫的問題', '前兩行說家庭討論需要相關的人在場。中段條列三個會前問題，不替家庭做決定。', ['留言：這件事，你家裡通常是誰先開口？', '收藏：把會前問題留著。', '私訊：歡迎隨時找我們聊聊，我們陪你把會前問題寫下來。', '合規：不催促成交，不點名同業。'])
+    ],
+    money: [
+      fb('fb-money-story', '臨時支出先看哪一筆', '前兩行用一個臨時支出的畫面破題。中段只釐清預備金是拿來問的，不推薦標的，不說報酬。', ['留言：臨時支出出現時，你會先看哪一筆？', '收藏：把這個問法留著。', '私訊：歡迎隨時找我們聊聊你想先整理的是支出還是預備金。', '合規：不推薦標的，不說報酬。']),
+      fb('fb-money-turn', '反直覺：數字不是拿來炫耀的', '前兩行說家用數字適合拿來提問，不適合拿來展示績效。中段示範一個提問用的說法，並註明每個家庭不一樣。', ['留言：你想先看懂的是自己的數字，還是別人的例子？', '收藏：把「數字用來提問」留下來。', '私訊：歡迎隨時找我們聊聊你想先看懂的那一筆。', '合規：不報明牌，不承諾報酬，不比較商品。']),
+      fb('fb-money-list', '固定和偶爾分成兩堆', '前兩行進入一個月的進出。中段用短條列示範怎麼把固定和偶爾分開記，不給投資建議。', ['留言：你比較想先整理固定支出，還是偶爾才出現的那一筆？', '收藏：這份分法可以留著這週試。', '私訊：歡迎隨時找我們聊聊你卡在哪一堆。', '合規：這是記帳觀念，不是商品建議。'])
+    ],
+    daily: [
+      fb('fb-daily-story', '帶人時的一個小決定', '前兩行寫一個帶人時的小決定。中段講你當時怎麼講、後來怎麼調整。不炫耀業績，不貶低同業。', ['留言：這個情況，你會先問還是先示範？', '收藏：把這個決定留著，之後帶人時再看。', '私訊：歡迎隨時找我們聊聊你們團隊怎麼處理同樣的情況。', '合規：不談業績保證，不點名同業。']),
+      fb('fb-daily-turn', '反直覺：改口比講贏重要', '前兩行寫一句以前常說、後來發現容易讓人誤會的話。中段講為什麼改成先問，重點是改口，不是指責別人。', ['留言：你有沒有一句後來改掉的口頭禪？', '收藏：把新的問法留下來。', '私訊：歡迎隨時找我們聊聊你想改的那一句。', '合規：不貶低同業，不把個人做法說成唯一正解。']),
+      fb('fb-daily-list', '團隊可以一起想的兩個方向', '前兩行描述一個不涉及隱私的工作情況。中段列出兩個可以討論的方向，不宣布標準答案。', ['留言：這兩個方向，你會先試哪一個？', '收藏：留給團隊下次一起看。', '私訊：歡迎隨時找我們聊聊你們的做法。', '合規：案例去識別，不出現客戶電話或公司名稱。'])
+    ],
+    recruit: [
+      fb('fb-recruit-story', '一天真實的工作片段', '前兩行進入一天真實的工作片段。中段講這份工作實際在做的一件事。不講收入保證，不畫大餅。', ['留言：你比較想先看拜訪，還是先看準備的過程？', '收藏：先留著，之後再決定要不要繼續了解。', '私訊：歡迎隨時找我們聊聊，先看看這份工作和你的日常合不合。', '合規：不承諾收入，不放電話。']),
+      fb('fb-recruit-turn', '適合誰，也要講不適合誰', '前兩行說只講適合誰並不夠。中段各用一小段寫適合與不適合，不貶低其他工作。', ['留言：你比較在意時間能不能自己排，還是要有人帶？', '收藏：把這兩段留著慢慢看。', '私訊：歡迎隨時找我們聊聊，先確認合不合。', '合規：不畫大餅，不說做了就有收入。']),
+      fb('fb-recruit-list', '先問自己的三個問題', '前兩行說了解之前可以先問自己。中段列出三個日常問題，不把答案說成錄取標準。', ['留言：這三題裡，你最想先回答哪一題？', '收藏：把問題留著。', '私訊：歡迎隨時找我們聊聊你的答案。', '合規：問題不是保證，也不催促立刻決定。'])
+    ],
+    life: [
+      fb('fb-life-story', '興趣畫面收回主題', '前兩行用一個真實生活畫面破題。中段收回來談為什麼你在意把話說清楚。不要把興趣寫成商品，也不要硬接到方案。', ['留言：你的日常裡，哪一個畫面最能代表你？', '收藏：先留著這則生活感。', '私訊：歡迎隨時找我們聊聊你自己的日常裡，最想先安排的是什麼。', '合規：興趣不是商品。不推薦方案，以條款為準。']),
+      fb('fb-life-turn', '反直覺：畫面不是重點', '前兩行說生活畫面只負責讓人停下來。中段講一個日常安排，不上升到人生結論，也不把興趣和保障綁在一起。', ['留言：你想先安排的是時間，還是家裡的分工？', '收藏：把這個提醒留下來。', '私訊：歡迎隨時找我們聊聊你想先安排的那一件。', '合規：不把興趣寫成購買理由。']),
+      fb('fb-life-list', '日常裡可以先寫下的三件事', '前兩行問讀者這週最想先安排的日常。中段條列三件小事，不要求別人有同樣興趣。', ['留言：這三件裡，你想先做哪一件？', '收藏：把清單留著這週用。', '私訊：歡迎隨時找我們聊聊你想講清楚的那件事。', '合規：不承諾任何結果，不放電話。'])
+    ]
+  };
+
+  const FB_GENERAL = {
+    beauty: [
+      fb('fb-beauty-story', '進門前的一個擔心', '前兩行寫客人進門前的一個具體擔心。中段只講你實際的判斷，並留一個不適合的情況。', ['留言：你最在意的是自然，還是維持的時間？', '收藏：先留著，之後對照自己的場合。', '私訊：想看哪一種日常場合，可以私訊告訴我們。', '界線：不寫永久或人人都適合。']),
+      fb('fb-beauty-turn', '反直覺：先講不適合', '前兩行先講一個不適合的情況，再講你怎麼判斷。', ['留言：這個不適合的情況，你遇過嗎？', '收藏：把判斷方式留下來。', '私訊：可以私訊你的日常場合。', '界線：前後差異要註明條件，這是單次經驗。']),
+      fb('fb-beauty-list', '做完之後的三件小事', '前兩行進入做完之後的日常。中段條列三件注意事項，不保證維持多久。', ['留言：你比較常出現在工作場合，還是週末？', '收藏：把清單留著。', '私訊：可以私訊你想先看的場合。', '界線：不羞辱原本的樣子。'])
+    ],
+    food: [
+      fb('fb-food-story', '用餐前的一個問題', '前兩行從份量、等待或口味破題。中段給一個可以自己觀察的點。', ['留言：你比較在意份量，還是等待？', '收藏：下次點餐前可以再看。', '私訊：想看哪一種吃法，可以告訴我們。', '界線：個人偏好就說成這次的感覺。']),
+      fb('fb-food-turn', '反直覺：不寫最高級', '前兩行說最高級形容幫不了正在猶豫的人。中段只寫一個看得到的細節。', ['留言：你想先看做法，還是先看上桌的樣子？', '收藏：把這個觀察點留下來。', '私訊：可以告訴我們你想看的那一道。', '界線：不寫全台第一，不保證再訪。']),
+      fb('fb-food-list', '一道菜的三個觀察', '前兩行說這則只留一道。中段條列三個觀察，不把單次味道說成每次都一樣。', ['留言：這三個觀察裡，你最在意哪一個？', '收藏：留著下次對照。', '私訊：可以告訴我們你的口味。', '界線：不誇大。'])
+    ],
+    house: [
+      fb('fb-house-story', '看空間時卡住的問題', '前兩行從採光、動線或生活節奏破題。中段只講看得到的條件。', ['留言：你最在意光線、動線還是生活節奏？', '收藏：看屋前可以再拿出來。', '私訊：可以告訴我們你最在意的那一項。', '界線：不說一定增值，不替人做買賣決定。']),
+      fb('fb-house-turn', '條件和限制一起講', '前兩行說只講優點不夠。中段同時寫一個條件和一個限制。', ['留言：這個限制，對你的日常影響大嗎？', '收藏：把限制一起留下來。', '私訊：可以告訴我們你的生活節奏。', '界線：條件要能被看見。']),
+      fb('fb-house-list', '看屋前的三個問題', '前兩行請讀者先問自己。中段列出三個問題，不催促決定。', ['留言：這三題你會先問哪一題？', '收藏：看屋前留著。', '私訊：可以告訴我們你卡住的問題。', '界線：不替觀眾做決定。'])
+    ],
+    edu: [
+      fb('fb-edu-story', '學不會的一個卡點', '前兩行寫一個具體卡點。中段給一個當天做得到的小練習。', ['留言：你卡在哪一個步驟？', '收藏：練習留著今天做。', '私訊：可以告訴我們你卡的那一步。', '界線：不承諾學會或通過。']),
+      fb('fb-edu-turn', '反直覺：練習要小', '前兩行說一次改太多通常做不到。中段只留一個小練習和檢查方式。', ['留言：這個練習，你今天做得到嗎？', '收藏：把檢查方式留下來。', '私訊：做完可以告訴我們卡在哪。', '界線：不把個別進度說成保證。']),
+      fb('fb-edu-list', '卡關時的三個檢查', '前兩行說先不要急著換方法。中段列出三個檢查，學員故事要匿名。', ['留言：這三個檢查裡，你停在哪一個？', '收藏：留著下次用。', '私訊：可以告訴我們你的卡點。', '界線：不承諾成績或收入。'])
+    ],
+    fit: [
+      fb('fb-fit-story', '日常動作裡的不舒服', '前兩行寫一個日常動作的不舒服。中段給低門檻觀念和停止時機。', ['留言：你想先照顧哪一個日常動作？', '收藏：把停止時機留下來。', '私訊：可以告訴我們那個動作。', '界線：不適就停。不寫醫療效果。']),
+      fb('fb-fit-turn', '反直覺：先講什麼時候停', '前兩行說停止時機比強度重要。中段寫一個可以自己感覺的訊號。', ['留言：你比較常忽略痠，還是忽略喘？', '收藏：把訊號留下來。', '私訊：可以告訴我們你想先辨認的訊號。', '界線：不取代醫療建議，不羞辱身體。']),
+      fb('fb-fit-list', '今天可以停下來的三個訊號', '前兩行請讀者先認訊號。中段條列三個停止訊號。', ['留言：這三個訊號裡，你最常忽略哪一個？', '收藏：留著運動前看。', '私訊：可以告訴我們你的狀況。', '界線：不適就停。'])
+    ],
+    shop: [
+      fb('fb-shop-story', '購買前的一個疑問', '前兩行從尺寸、材質或使用後的差異破題。中段講自己用過的範圍。', ['留言：你想核對的是尺寸、材質還是使用情境？', '收藏：下單前可以再看。', '私訊：可以告訴我們你想核對的那一項。', '界線：不寫全網最低，不說沒有缺點。']),
+      fb('fb-shop-turn', '先講不適合誰', '前兩行先講一個不適合的情況，再講適合的範圍。', ['留言：這個不適合的情況，你遇過嗎？', '收藏：把適用範圍留下來。', '私訊：可以告訴我們你的使用情境。', '界線：效果只當個人經驗。']),
+      fb('fb-shop-list', '下單前核對的三件事', '前兩行說先核對再決定。中段條列三件事。價格或庫存若會變，不要說成永遠。', ['留言：這三件裡，你最想先核對哪一件？', '收藏：下單前留著。', '私訊：可以告訴我們你的疑問。', '界線：不誇大。'])
+    ],
+    studio: [
+      fb('fb-studio-story', '委託前要先講清楚的事', '前兩行從要準備什麼或怎樣算改完破題。中段只拆其中一件。', ['留言：你現在卡在目標、材料還是時程？', '收藏：合作前可以再看。', '私訊：可以告訴我們你卡住的那一項。', '界線：不承諾曝光或成交。']),
+      fb('fb-studio-turn', '反直覺：先看目標有沒有被回答', '前兩行說看草稿不要先看喜不喜歡。中段講一個看草稿的順序。', ['留言：你看草稿時，第一眼先看什麼？', '收藏：把順序留下來。', '私訊：可以告訴我們你的順序。', '界線：不把個人品味說成唯一標準。']),
+      fb('fb-studio-list', '合作前的三個問題', '前兩行請對方先把期待說清楚。中段列出三個問題。', ['留言：這三題你最想先問哪一題？', '收藏：合作前留著。', '私訊：可以告訴我們你的期待。', '界線：不保證成果。'])
+    ],
+    mind: [
+      fb('fb-mind-story', '先讓人覺得被理解', '前兩行寫一個當下的狀態，先接住。中段給一個今天做得到的小動作。', ['留言：如果只能做一件很小的事，你會選哪一件？', '收藏：把這件小事留下來。', '私訊：可以告訴我們你選的那一件。', '界線：不取代專業協助。']),
+      fb('fb-mind-turn', '反直覺：不是想開就好', '前兩行說有些處境不能收成一句雞湯。中段只留一件小事，並在需要時提醒尋求合格協助。', ['留言：這件小事，你今天想試試看嗎？', '收藏：狀態不好時可以再看。', '私訊：可以告訴我們你卡住的地方。', '界線：不保證心情因此改變。']),
+      fb('fb-mind-list', '今天做得到的三件小事', '前兩行列出三件很小的事，請讀者只選一件。', ['留言：這三件裡，你會選哪一件？', '收藏：留著今天用。', '私訊：試過可以告訴我們。', '界線：長期低落要請人尋求合格協助。'])
+    ],
+    lifestyle: [
+      fb('fb-life-story', '一個選擇背後的理由', '前兩行用真實片段破題。中段講一個選擇背後的理由，不要求別人跟你一樣。', ['留言：想多看哪一種日常？', '收藏：先留著這則。', '私訊：可以告訴我們你想看的日常。', '界線：結論要小。']),
+      fb('fb-life-turn', '反直覺：結論只留一句', '前兩行說片段可以具體，結論不要變大。中段只留一句小結論。', ['留言：這句結論，對你的日常有用嗎？', '收藏：把這句留下來。', '私訊：可以告訴我們你自己的那一句。', '界線：不替所有人下判斷。']),
+      fb('fb-life-list', '這週可以看的三個片段', '前兩行列出三個日常片段，請讀者選一個。', ['留言：這三個片段裡，你想先看哪一個？', '收藏：留著這週看。', '私訊：可以告訴我們你的日常。', '界線：不誇大。'])
+    ]
+  };
+
+  const CUSTOM_FB = [
+    fb('fb-custom-story', '自訂主題的情境切入', '前兩行寫這個主題裡一個具體情境。中段只講一件你實際知道的事，不捏造經歷。', ['留言：這個主題裡，你最想先問哪一件？', '收藏：先留著。', '私訊：可以告訴我們你的問題。', '界線：遵守這份人設的產業界線，不留電話。']),
+    fb('fb-custom-turn', '自訂主題的反直覺破題', '前兩行提出一個和常見說法不同的角度。中段用一件真實的事說明，不誇大。', ['留言：這個角度，你同意嗎？', '收藏：留著之後再想。', '私訊：可以告訴我們你的看法。', '界線：不保證結果。']),
+    fb('fb-custom-list', '自訂主題的三點清單', '前兩行說這則只整理三點。中段條列，每點一句，段間留白。', ['留言：這三點裡，你最想先做哪一點？', '收藏：把清單留著。', '私訊：可以告訴我們你想先做的那一點。', '界線：不留電話，不硬銷。'])
+  ];
+
   const POLISH = [
     '開頭三秒有沒有進入一個具體處境，而不是寒暄。',
     '有沒有用行為和畫面說話，而不是形容詞自誇。',
@@ -304,6 +422,8 @@
       mbti: '',
       quiz: blankQuiz(),
       videoTypes: [],
+      contentMode: 'video',
+      fbLength: 'short',
       theme: 'well',
       ideas: [],
       progress: { step: 1, furthest: 1 }
@@ -426,6 +546,8 @@
     let furthest = Math.max(step, Math.min(STEPS, Number(raw.progress && raw.progress.furthest) || step));
     const voice = raw.voice === 'third' ? 'third' : 'first';
     const accountType = raw.accountType === 'brand' ? 'brand' : 'personal';
+    const contentMode = raw.contentMode === 'facebook' ? 'facebook' : 'video';
+    const fbLength = raw.fbLength === 'long' ? 'long' : 'short';
     return {
       id, industry, theme, mbti, ideas, traits, values, niches, customNiches, pros, cons, scenes, videoTypes,
       trade: asString(raw.trade),
@@ -433,7 +555,7 @@
       title: asString(raw.title),
       positioning: asString(raw.positioning),
       audience: asString(raw.audience),
-      voice, accountType,
+      voice, accountType, contentMode, fbLength,
       quiz: { answers, index: quizIndex },
       progress: { step, furthest }
     };
@@ -668,6 +790,50 @@
     active().accountType = value === 'brand' ? 'brand' : 'personal';
     save();
     renderVoice();
+    renderCard();
+  }
+
+  function renderMode() {
+    const p = active();
+    const facebook = isFacebook(p);
+    document.querySelectorAll('[data-mode-switch]').forEach((host) => {
+      host.replaceChildren();
+      [['video', '短影音腳本', '用秒數節奏寫可拍的口白。'], ['facebook', '臉書貼文', '用段落留白寫手機上讀得完的圖文。']].forEach(([id, title, note]) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.dataset.mode = id;
+        const strong = document.createElement('strong');
+        strong.textContent = title;
+        const span = document.createElement('span');
+        span.textContent = note;
+        button.append(strong, span);
+        button.setAttribute('aria-pressed', (facebook ? 'facebook' : 'video') === id ? 'true' : 'false');
+        button.addEventListener('click', () => setMode(id));
+        host.appendChild(button);
+      });
+    });
+    if ($('fbLengthWrap')) $('fbLengthWrap').hidden = !facebook;
+    if ($('fbLength')) $('fbLength').value = p.fbLength === 'long' ? 'long' : 'short';
+    if ($('promptLede')) {
+      $('promptLede').textContent = facebook
+        ? '這裡不直接寫貼文，只把人設、公式和界線收成一段可以貼走的臉書提示詞。'
+        : '這裡不直接寫腳本，只把人設、主題和界線收成一段可以貼走的提示詞。';
+    }
+    if ($('adviceLede')) {
+      $('adviceLede').textContent = facebook
+        ? '依這份人設的產業與主題，給臉書貼文的節奏、配圖和互動提醒。不預測流量。'
+        : '依這份人設的產業與主題，給溝通上的提醒。不預測流量。';
+    }
+  }
+
+  function setMode(mode) {
+    const p = active();
+    p.contentMode = mode === 'facebook' ? 'facebook' : 'video';
+    save();
+    clearPrompt();
+    renderMode();
+    renderPromptNiche();
+    renderAdvice();
     renderCard();
   }
 
@@ -1021,6 +1187,7 @@
     if (p.audience.trim()) lines.push('想對話的人：' + p.audience.trim());
     lines.push('內容視角：' + (p.voice === 'third' ? '第三人稱' : '第一人稱'));
     lines.push('帳號類型：' + (p.accountType === 'brand' ? '品牌商家' : '個人 IP'));
+    lines.push('內容形式：' + (isFacebook(p) ? '臉書貼文' : '短影音腳本'));
     if (p.mbti) lines.push('MBTI：' + p.mbti + '。' + (VOICE[p.mbti] || ''));
     if (p.traits.length) lines.push('說話方式：' + p.traits.join('、'));
     if (p.values.length) lines.push('在意：' + p.values.join('、'));
@@ -1102,10 +1269,23 @@
     });
   }
 
+  function isFacebook(p) {
+    return p && p.contentMode === 'facebook';
+  }
+
+  function formulasFor(p, item) {
+    if (!item) return [];
+    if (!isFacebook(p)) return item.formulas || [];
+    if (p.industry === 'insurance' && FB_INSURANCE[item.id]) return FB_INSURANCE[item.id];
+    if (FB_GENERAL[item.id]) return FB_GENERAL[item.id];
+    return CUSTOM_FB;
+  }
+
   function selectedFormula(item) {
     if (!item) return null;
+    const list = formulasFor(active(), item);
     const id = $('promptFormula').value;
-    return item.formulas.find((row) => row.id === id) || item.formulas[0];
+    return list.find((row) => row.id === id) || list[0] || null;
   }
 
   function renderFormulaPreview() {
@@ -1118,7 +1298,8 @@
       return;
     }
     box.hidden = false;
-    box.textContent = chosen.name + '\n秒數節奏：' + chosen.pace + '\n' + chosen.body + '\n' + chosen.ctas.join('\n');
+    const paceLabel = isFacebook(active()) ? '結構節奏：' : '秒數節奏：';
+    box.textContent = chosen.name + '\n' + paceLabel + chosen.pace + '\n' + chosen.body + '\n' + chosen.ctas.join('\n');
   }
 
   function renderPromptNiche() {
@@ -1129,6 +1310,7 @@
     const topics = allTopics(active()).filter((item) => active().niches.includes(item.id));
     if (!active().industry) note.textContent = '請先在人設第 1 步選擇產業。';
     else if (!topics.length) note.textContent = '請先在人設第 4 步勾選主題。';
+    else if (isFacebook(active())) note.textContent = active().industry === 'insurance' ? '臉書貼文會帶上保險溝通的合規界線，不套用短影音秒數。' : '臉書貼文只使用一般創作者的界線，不套用短影音秒數。';
     else note.textContent = active().industry === 'insurance' ? '提示詞會帶上保險溝通的合規界線。' : '提示詞只使用一般創作者的界線。';
     topics.forEach((item) => {
       const option = document.createElement('option');
@@ -1145,7 +1327,7 @@
     const current = select.value;
     select.replaceChildren();
     const item = topicById(active(), $('promptNiche').value);
-    (item ? item.formulas : []).forEach((row) => {
+    formulasFor(active(), item).forEach((row) => {
       const option = document.createElement('option');
       option.value = row.id;
       option.textContent = row.name;
@@ -1168,6 +1350,7 @@
     if (p.industry === 'general') put('我的產業', p.trade);
     lines.push('內容視角：' + voiceLabel(p));
     lines.push('帳號類型：' + accountLabel(p));
+    lines.push('內容形式：' + (isFacebook(p) ? '臉書貼文' : '短影音腳本'));
     if (p.mbti && VOICE[p.mbti]) lines.push('說話傾向：' + p.mbti + '。' + VOICE[p.mbti]);
     if (p.traits.length) lines.push('語氣：' + p.traits.map(clean).join('、'));
     if (p.values.length) lines.push('在意：' + p.values.map(clean).join('、'));
@@ -1200,7 +1383,9 @@
 
   function formulaBlock(item, chosen) {
     if (!item || !chosen) return '';
-    return '【這次的主題】' + item.label + '\n【公式】' + chosen.name + '\n' + chosen.body + '\n【秒數節奏】' + chosen.pace + '\n【多層行動呼籲】\n' + chosen.ctas.join('\n');
+    const paceLabel = isFacebook(active()) ? '【結構節奏】' : '【秒數節奏】';
+    const ctaLabel = isFacebook(active()) ? '【合規互動 CTA】' : '【多層行動呼籲】';
+    return '【這次的主題】' + item.label + '\n【公式】' + chosen.name + '\n' + chosen.body + '\n' + paceLabel + chosen.pace + '\n' + ctaLabel + '\n' + chosen.ctas.join('\n');
   }
 
   function buildPrompt(kind) {
@@ -1211,18 +1396,26 @@
     if (!item && kind !== 'more') return { error: '請先在人設裡勾選至少一個主題。' };
     const guard = p.industry === 'insurance' ? INSURANCE_GUARD : GENERAL_GUARD;
     const domain = p.industry === 'insurance' ? '【領域】保險業務' : '【領域】其他行業';
-    const blocks = [domain, '【合規界線】\n' + guard, '【六大選題評估標準】\n寫之前先用這六項檢核，有一項不合格就改到合格再寫。\n' + criteriaText()];
+    const facebook = isFacebook(p);
+    const blocks = [domain, '【內容形式】' + (facebook ? '臉書貼文' : '短影音腳本'), '【合規界線】\n' + guard, '【六大選題評估標準】\n寫之前先用這六項檢核，有一項不合格就改到合格再寫。\n' + criteriaText()];
+    if (facebook) {
+      const length = p.fbLength === 'long' ? '深度長文，約 500–800 字' : '精簡短文，約 200–350 字';
+      blocks.push('【臉書閱讀】\n請寫成適合 Facebook 與手機閱讀的圖文貼文，不要寫秒數、分鏡或口播節奏。\n前兩行要在「顯示更多」出現前就破題，讓人知道這則在講什麼。\n段落要短，段與段之間留白。\n口吻要像這個人平常在說話，去掉 AI 腔、條列腔和空泛形容。\n篇幅：' + length + '。');
+    }
     if (kind === 'more') {
       const n = clampCount($('promptCountC').value);
       $('promptCountC').value = String(n);
       blocks.push('【內容視角】' + voiceLabel(p));
       blocks.push('【帳號類型】' + accountLabel(p));
-      blocks.push('請沿用這個對話裡已經設定的人設與界線，再寫 ' + n + ' 個不同角度。不要重覆同一種開頭。每個角度都要能直接拍，並遵守上面的合規界線與六大選題評估標準。');
+      blocks.push(facebook
+        ? '請沿用這個對話裡已經設定的人設與界線，再寫 ' + n + ' 則不同角度的臉書貼文。不要重覆同一種開頭。每則都要能直接貼上，並遵守上面的合規界線與六大選題評估標準。不要寫成短影音腳本。'
+        : '請沿用這個對話裡已經設定的人設與界線，再寫 ' + n + ' 個不同角度。不要重覆同一種開頭。每個角度都要能直接拍，並遵守上面的合規界線與六大選題評估標準。');
       return { text: blocks.join('\n\n') };
     }
     if (kind === 'polish') {
       const extra = p.industry === 'insurance' ? INSURANCE_POLISH : [];
-      const checks = POLISH.concat(extra).map((row, i) => (i + 1) + '. ' + row).join('\n');
+      const fbExtra = facebook ? ['前兩行有沒有在「顯示更多」前抓住注意力。', '段落有沒有留白，方便手機閱讀。', '口吻有沒有去掉 AI 腔。', '有沒有誤寫成短影音秒數或分鏡。'] : [];
+      const checks = POLISH.concat(extra, fbExtra).map((row, i) => (i + 1) + '. ' + row).join('\n');
       blocks.push('【請你檢查我貼在後面的稿】\n' + checks + '\n\n我的稿如下：');
       return { text: blocks.join('\n\n') };
     }
@@ -1235,11 +1428,15 @@
     if (kind === 'given') {
       const subject = clean($('promptTopicText').value).trim();
       if (!subject) return { error: '請先寫這次想講的主題。' };
-      blocks.push('【指定題目】\n' + subject + '\n\n請依這個人的語氣、內容視角、帳號類型與上面的界線，寫 1 支可直接念的短影音口白。開頭進入處境，中段只留一件事，節奏依照上面的秒數，結尾用多層行動呼籲裡的邀請，而不是逼單。');
+      blocks.push(facebook
+        ? '【指定題目】\n' + subject + '\n\n請依這個人的語氣、內容視角、帳號類型與上面的界線，寫 1 則可直接貼上的臉書貼文。前兩行破題，中段只留一件事，段落留白，結尾用合規互動，而不是硬銷。不要寫秒數或分鏡。'
+        : '【指定題目】\n' + subject + '\n\n請依這個人的語氣、內容視角、帳號類型與上面的界線，寫 1 支可直接念的短影音口白。開頭進入處境，中段只留一件事，節奏依照上面的秒數，結尾用多層行動呼籲裡的邀請，而不是逼單。');
     } else {
       const n = clampCount($('promptCountA').value);
       $('promptCountA').value = String(n);
-      blocks.push('請寫 ' + n + ' 個不同角度。每個角度包含：標題、依秒數節奏可念的口白、為什麼這個開頭站得住、六大選題評估各一句。不要每支都用同一種起手式。人設沒寫到的經歷不要捏造。');
+      blocks.push(facebook
+        ? '請寫 ' + n + ' 則不同角度的臉書貼文。每則包含：前兩行破題、分段正文、為什麼這兩行站得住、六大選題評估各一句、合規互動。不要每則都用同一種起手式。不要寫秒數或分鏡。人設沒寫到的經歷不要捏造。'
+        : '請寫 ' + n + ' 個不同角度。每個角度包含：標題、依秒數節奏可念的口白、為什麼這個開頭站得住、六大選題評估各一句。不要每支都用同一種起手式。人設沒寫到的經歷不要捏造。');
     }
     return { text: blocks.join('\n\n') };
   }
@@ -1296,7 +1493,9 @@
     const heading = document.createElement('h3');
     heading.textContent = title;
     panel.appendChild(heading);
-    [['內容支柱比例', advice.pillars], ['起步系列', advice.series], ['CTA 策略', advice.cta], ['注意事項', advice.notes]].forEach(([label, text]) => {
+    const rows = [['內容支柱比例', advice.pillars], ['起步系列', advice.series], ['CTA 策略', advice.cta], ['注意事項', advice.notes]];
+    if (advice.cadence) rows.push(['發文節奏', advice.cadence], ['配圖建議', advice.image], ['互動提醒', advice.interact]);
+    rows.forEach(([label, text]) => {
       const h = document.createElement('p');
       h.style.fontWeight = '700';
       h.style.marginBottom = '2px';
@@ -1349,6 +1548,17 @@
       intro.appendChild(item);
     }
     host.appendChild(intro);
+    if (isFacebook(p)) {
+      host.appendChild(adviceBlock('臉書貼文怎麼發', {
+        pillars: '一週裡故事或觀念為主，生活共鳴穿插即可。',
+        series: '先發情境切入，再發反直覺，再發清單。',
+        cta: '留言、收藏、私訊聊聊，三種都要自然，不硬銷。',
+        notes: p.industry === 'insurance' ? '保險貼文不推薦商品、不承諾報酬、不點名同業、不放電話。' : '不誇大，不留電話。',
+        cadence: '一週三則，隔天再發。',
+        image: '一張真實照片或簡單清單圖，字少、留白多。',
+        interact: '發文後兩小時內回留言，用問題接話。'
+      }));
+    }
     if (!p.industry) {
       const empty = document.createElement('p');
       empty.className = 'lede';
@@ -1369,8 +1579,27 @@
       const key = item.label.trim();
       if (!key || seen.has(key)) return;
       seen.add(key);
-      host.appendChild(adviceBlock(item.label, item.advice));
+      host.appendChild(adviceBlock(item.label, isFacebook(p) ? fbAdvice(item, p) : item.advice));
     });
+  }
+
+  function fbAdvice(item, p) {
+    const insurance = p.industry === 'insurance';
+    return {
+      pillars: insurance
+        ? '臉書上這個主題以故事或觀念為主，生活共鳴不超過三成。不要每則都寫成同一種清單。'
+        : '臉書上這個主題以一個具體問題為主，作品或日常畫面用來陪襯，不要蓋過重點。',
+      series: '起步三則：①情境切入 ②反直覺破題 ③條列清單。一則只留一個問題。',
+      cta: insurance
+        ? '先請對方留言或收藏，再自然邀請找我們聊聊。每則補上以保單條款為準。'
+        : '用留言和收藏收尾，需要時再邀請私訊。不要逼人立刻下單。',
+      notes: insurance
+        ? '不推薦商品、不承諾報酬、不點名同業、不放電話。實際保障以保單條款為準。'
+        : '不誇大、不留電話。效果只能當個人經驗。',
+      cadence: insurance ? '一週三則即可，隔天再發，不要一天連發。同一主題輪流用情境、反直覺和清單。' : '一週三則。同一主題不要連續兩天用同一種公式。',
+      image: insurance ? '配一張真實生活照或手寫清單圖，字少、留白多，不要放商品名稱或電話。' : '配圖一張就夠，避免字卡塞滿。',
+      interact: insurance ? '發文後兩小時內回留言，用問題接話。邀請用「我們」，不催促私訊。' : '先回具體留言，再決定要不要私訊。'
+    };
   }
 
   function applyShow() {
@@ -1387,6 +1616,8 @@
       person.audience = '三十到四十五歲、同時顧父母和小孩的家庭';
       person.voice = 'first';
       person.accountType = 'personal';
+      person.contentMode = 'video';
+      person.fbLength = 'short';
       person.traits = ['直球', '先講結論', '帶著笑'];
       person.values = ['把話說清楚', '家人一起決定', '長期信任'];
       person.niches = ['family', 'claim', 'daily', 'life'];
@@ -1502,6 +1733,11 @@
     });
     $('promptNiche').addEventListener('change', renderFormulaSelect);
     $('promptFormula').addEventListener('change', renderFormulaPreview);
+    $('fbLength').addEventListener('change', () => {
+      active().fbLength = $('fbLength').value === 'long' ? 'long' : 'short';
+      save();
+      clearPrompt();
+    });
     $('btnPromptA').addEventListener('click', () => produce('topics'));
     $('btnPromptB').addEventListener('click', () => produce('given'));
     $('btnPromptC').addEventListener('click', () => produce('more'));
@@ -1598,6 +1834,7 @@
     fillBasics();
     renderSwitcher();
     renderIndustry();
+    renderMode();
     chipButtons($('traitChips'), TRAITS, 'traits');
     chipButtons($('valueChips'), VALUES, 'values');
     chipButtons($('proChips'), PROS, 'pros');

@@ -45,6 +45,11 @@
     <h2>人設定位</h2>
     <p class="lede">一份人設對一種說話方式。先選產業，後面的主題和合規界線會跟著換。</p>
     <div class="panel">
+      <h3>這次要寫哪一種內容</h3>
+      <p class="field-note">切換後，提示詞、公式和經營建議會一起換。舊資料預設是短影音腳本。</p>
+      <div class="choice mode-switch" data-mode-switch role="radiogroup" aria-label="內容形式"></div>
+    </div>
+    <div class="panel">
       <h3>目前這份人設</h3>
       <div class="chips" id="switcher"></div>
     </div>
@@ -211,6 +216,10 @@
     <h2>靈感簿</h2>
     <p class="lede">拜訪、留言、自己突然想到的一句話，先放著。產生提示詞時會依主題挑進去。</p>
     <div class="panel">
+      <h3>這次要寫哪一種內容</h3>
+      <div class="choice mode-switch" data-mode-switch role="radiogroup" aria-label="內容形式"></div>
+    </div>
+    <div class="panel">
       <label for="ideaContent">內容</label>
       <textarea id="ideaContent" placeholder="貼上一句你想留下來的話"></textarea>
       <label for="ideaSource">來源</label>
@@ -233,8 +242,18 @@
 
   <section class="view" id="view-prompts" data-view-panel="prompts" hidden>
     <h2>提示詞產生器</h2>
-    <p class="lede">這裡不直接寫腳本，只把人設、主題和界線收成一段可以貼走的提示詞。</p>
+    <p class="lede" id="promptLede">這裡不直接寫腳本，只把人設、主題和界線收成一段可以貼走的提示詞。</p>
     <div class="panel">
+      <h3>這次要寫哪一種內容</h3>
+      <div class="choice mode-switch" data-mode-switch role="radiogroup" aria-label="內容形式"></div>
+      <div id="fbLengthWrap" hidden>
+        <label for="fbLength">貼文篇幅</label>
+        <select id="fbLength">
+          <option value="short">精簡短文，約 200–350 字</option>
+          <option value="long">深度長文，約 500–800 字</option>
+        </select>
+        <p class="field-note">預設是精簡短文，比較適合手機先讀完。</p>
+      </div>
       <label for="promptNiche">這次用哪一個主題</label>
       <select id="promptNiche"></select>
       <label for="promptFormula">這次用哪一套公式</label>
@@ -283,6 +302,10 @@
   <section class="view" id="view-advice" data-view-panel="advice" hidden>
     <h2>經營建議</h2>
     <p class="lede" id="adviceLede">依這份人設的產業與主題，給溝通上的提醒。不預測流量。</p>
+    <div class="panel">
+      <h3>這次要寫哪一種內容</h3>
+      <div class="choice mode-switch" data-mode-switch role="radiogroup" aria-label="內容形式"></div>
+    </div>
     <div id="adviceBody"></div>
   </section>
 
