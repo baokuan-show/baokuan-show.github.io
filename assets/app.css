@@ -286,6 +286,7 @@ textarea { min-height: 120px; resize: vertical; }
 }
 .nav-mobile button[aria-current="page"] {
   background: var(--soft);
+  color: var(--on-soft);
   box-shadow: none;
 }
 
