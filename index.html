@@ -7,7 +7,20 @@
 <meta name="description" content="爆款提詞器把人設收成可交給 AI 的腳本提示詞。可切換保險業務或其他行業。僅供內部使用，不對外公開。">
 <meta property="og:title" content="爆款提詞器">
 <meta property="og:description" content="把人設收成可交給 AI 的腳本提示詞。可切換保險業務或其他行業。僅供內部使用，不對外公開。">
-<meta name="theme-color" content="#f6f2ec">
+<meta name="theme-color" content="#f6f2ec" id="themeColor">
+<script>
+(function () {
+  var theme = 'light';
+  try {
+    var saved = localStorage.getItem('baokuan_theme');
+    if (saved === 'dark' || saved === 'light') theme = saved;
+  } catch (err) {}
+  document.documentElement.setAttribute('data-theme', theme);
+  document.documentElement.style.colorScheme = theme;
+  var meta = document.getElementById('themeColor');
+  if (meta) meta.setAttribute('content', theme === 'dark' ? '#1c1916' : '#f6f2ec');
+})();
+</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="爆款提詞器">
@@ -38,7 +51,17 @@
     <button type="button" data-view="advice">建議</button>
     <button type="button" data-view="backup">備份</button>
   </nav>
+  <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false">深色模式</button>
 </header>
+<script>
+(function () {
+  var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  var button = document.getElementById('themeToggle');
+  if (!button) return;
+  button.textContent = dark ? '淺色模式' : '深色模式';
+  button.setAttribute('aria-pressed', dark ? 'true' : 'false');
+})();
+</script>
 
 <main class="wrap" id="main">
   <section class="view" id="view-persona" data-view-panel="persona">

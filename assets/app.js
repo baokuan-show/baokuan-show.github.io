@@ -19,11 +19,12 @@
   };
   const VIDEOS = ['口播', '生活片段', '圖卡講解', '兩人對談'];
   const THEMES = [
-    { id: 'well', name: '墨綠', color: '#0C4F45' },
-    { id: 'night', name: '深藍', color: '#1B3A4B' },
-    { id: 'camp', name: '橄欖綠', color: '#3D4A28' },
-    { id: 'paper', name: '咖啡', color: '#5C3B2E' }
+    { id: 'well', name: '墨綠', color: '#0C4F45', darkColor: '#9dcdc2' },
+    { id: 'night', name: '深藍', color: '#1B3A4B', darkColor: '#9eb6c6' },
+    { id: 'camp', name: '橄欖綠', color: '#3D4A28', darkColor: '#c5d0a4' },
+    { id: 'paper', name: '咖啡', color: '#5C3B2E', darkColor: '#e0b9a4' }
   ];
+  const THEME_KEY = 'baokuan_theme';
   const VOICE = {
     ENTJ: '先講結論，句子短，適合把一件複雜的事收成一個決定。',
     ENTP: '喜歡拆常見講法，適合用問句開頭，但要收成一個可執行的點。',
@@ -1130,19 +1131,43 @@
     });
   }
 
+  function currentTheme() {
+    return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  }
+
+  function themeDisplayColor(theme) {
+    return currentTheme() === 'dark' ? theme.darkColor : theme.color;
+  }
+
+  function applyTheme(theme) {
+    const next = theme === 'dark' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', next);
+    document.documentElement.style.colorScheme = next;
+    const meta = $('themeColor');
+    if (meta) meta.setAttribute('content', next === 'dark' ? '#1c1916' : '#f6f2ec');
+    const button = $('themeToggle');
+    if (button) {
+      button.textContent = next === 'dark' ? '淺色模式' : '深色模式';
+      button.setAttribute('aria-pressed', next === 'dark' ? 'true' : 'false');
+    }
+    try { localStorage.setItem(THEME_KEY, next); } catch (err) { /* 無法寫入時仍可切換這一頁 */ }
+    if ($('card')) renderCard();
+  }
+
   function renderCard() {
     const p = active();
     const theme = THEMES.find((item) => item.id === p.theme) || THEMES[0];
+    const accent = themeDisplayColor(theme);
     const host = $('card');
     host.replaceChildren();
     host.className = 'card';
-    host.style.borderTopColor = theme.color;
+    host.style.borderTopColor = accent;
     const top = document.createElement('div');
     top.className = 'card-top';
     const left = document.createElement('div');
     const kicker = document.createElement('p');
     kicker.className = 'kicker';
-    kicker.style.color = theme.color;
+    kicker.style.color = accent;
     const industryLabel = p.industry === 'insurance' ? '保險業務' : p.industry === 'general' ? '其他行業' : '尚未選產業';
     kicker.textContent = industryLabel;
     const name = document.createElement('h3');
@@ -1157,8 +1182,8 @@
     left.append(kicker, name, role, line);
     const stamp = document.createElement('div');
     stamp.className = 'stamp';
-    stamp.style.borderColor = theme.color;
-    stamp.style.color = theme.color;
+    stamp.style.borderColor = accent;
+    stamp.style.color = accent;
     stamp.textContent = p.mbti || '----';
     top.append(left, stamp);
     host.appendChild(top);
@@ -1817,6 +1842,9 @@
     });
     $('changelogClose').addEventListener('click', () => { $('changelog').hidden = true; });
     $('btnReload').addEventListener('click', () => { location.reload(); });
+    $('themeToggle').addEventListener('click', () => {
+      applyTheme(currentTheme() === 'dark' ? 'light' : 'dark');
+    });
   }
 
   function addScene() {
@@ -1881,6 +1909,7 @@
   load();
   initJumps();
   initMbti();
+  applyTheme(currentTheme());
   bind();
   render();
   go('persona');
